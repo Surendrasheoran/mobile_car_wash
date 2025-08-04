@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:mobile_car_wash/home_page.dart';
+import 'package:mobile_car_wash/history_page.dart';
+import 'package:mobile_car_wash/profile_page.dart';
+import 'package:mobile_car_wash/technician_list_page.dart';
+
+class MainTabPage extends StatefulWidget {
+  const MainTabPage({super.key});
+
+  static GlobalKey<_MainTabPageState> _key = GlobalKey<_MainTabPageState>();
+  
+  // Static method to access the state from other pages
+  static  _MainTabPageState? getState(BuildContext context) {
+    return context.findAncestorStateOfType<_MainTabPageState>();
+  }
+
+  // Method to select a tab from other pages
+  void _selectTab(int index) {
+    final state = _key.currentState;
+    if (state != null) {
+      state._onTabTapped(index);
+    }
+  }
+  
+  @override
+  _MainTabPageState createState() => _MainTabPageState();
+}
+
+
+class _MainTabPageState extends State<MainTabPage> {
+  int _selectedIndex = 0;
+
+  // GlobalKey to manage BottomNavigationBar from different pages
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  
+  final List<Widget> _pages = [
+    const HomePage(),
+    const TechnicianListPage(),
+    const HistoryPage(),
+    const ProfilePage(),
+  ];
+
+  void _onTabTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: _scaffoldKey,
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _pages,
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: _onTabTapped,
+        selectedItemColor: Colors.blueAccent,
+        unselectedItemColor: Colors.grey,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.local_car_wash),
+            label: 'Book Wash',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.history),
+            label: 'History',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}
